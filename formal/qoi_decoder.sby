@@ -1,0 +1,40 @@
+# ── SymbiYosys proof script for qoi_decoder ───────────────────────────────
+#
+# bmc:   bounded model check — asserts hold for depth cycles from any start
+# prove: k-induction         — asserts hold for all time
+# cover: reachability        — cover properties are reachable within depth
+
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc:   mode bmc
+bmc:   depth 15
+prove: mode prove
+prove: depth 15
+cover: mode cover
+cover: depth 50
+
+[engines]
+smtbmc yices
+
+[script]
+read -formal -sv -D FORMAL qoi_fifo_formal.sv
+read -formal -sv -D FORMAL ../src/qoi_unpacker.sv
+read -formal -sv -D FORMAL ../src/qoi_chunk_dec.sv
+read -formal -sv -D FORMAL ../src/qoi_pixel_rec.sv
+read -formal -sv -D FORMAL ../src/qoi_decoder.sv
+read -formal -sv qoi_decoder_sva.sv
+read -formal -sv qoi_decoder_formal.sv
+prep -top qoi_decoder_formal
+
+[files]
+qoi_fifo_formal.sv
+../src/qoi_unpacker.sv
+../src/qoi_chunk_dec.sv
+../src/qoi_pixel_rec.sv
+../src/qoi_decoder.sv
+qoi_decoder_sva.sv
+qoi_decoder_formal.sv
